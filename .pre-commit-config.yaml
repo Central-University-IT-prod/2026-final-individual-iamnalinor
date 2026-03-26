@@ -1,0 +1,18 @@
+repos:
+  - repo: local
+    hooks:
+      - id: lint
+        name: lint
+        entry: uv run make lint
+        language: system
+        pass_filenames: false
+
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 0.10.4
+    hooks:
+      - id: uv-lock
+      - id: uv-export
+        args: [--no-hashes, --no-dev, -o, requirements/prod.txt]
+      - id: uv-export
+        args: [--no-hashes, --only-dev, -o, requirements/dev.txt]
+  

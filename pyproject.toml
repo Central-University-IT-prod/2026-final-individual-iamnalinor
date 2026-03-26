@@ -1,0 +1,134 @@
+[project]
+name = "onetwo"
+version = "0.1.0"
+description = "A/B platform"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "argon2-cffi>=25.1.0",
+    "asynch>=0.3.1",
+    "asyncpg>=0.30.0",
+    "dishka>=1.8.0",
+    "fuente",
+    "litestar[prometheus,standard]>=2.21.0",
+    "mmh3>=5.2.0",
+    "msgspec>=0.20.0",
+    "pyseto>=1.9.1",
+    "prometheus-client>=0.21.0",
+    "redis>=7.2.0",
+    "rule-engine>=4.5.3",
+    "sqlalchemy>=2.0.46",
+    "structlog>=25.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "aiosqlite>=0.22.1",
+    "colorama>=0.4.6",
+    "greenlet>=3.3.1",  # for macOS
+    "httpx>=0.28.1",
+    "pre-commit>=4.5.1",
+    "pytest>=8.0.0",
+    "pytest-cov>=7.0.0",
+    "pytest-retry>=1.7.0",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.15.0",
+    "ty>=0.0.16",
+]
+
+[tool.ruff]
+force-exclude = true
+
+[tool.ruff.lint]
+select = [
+    "A",  # flake8-builtins
+    "ANN",  # flake8-annotations
+    "ARG",  # flake8-unused-arguments
+    "ASYNC",  # flake8-async
+    "B",  # flake8-bugbear
+    "BLE",  # flake8-blind-except
+    "C4",  # flake8-comprehensions
+    "C90",  # mccabe
+    "DTZ",  # flake8-datetimez
+    "E",  # pycodestyle
+    "EM",  # flake8-errmsg
+    "EXE",  # flake8-executable
+    "F",  # Pyflakes
+    "FAST",  # FastAPI
+    "FBT",  # flake8-boolean-trap
+    "FLY",  # flynt
+    "FURB",  # refurb
+    "G",  # flake8-logging-format
+    "I",  # isort
+    "ICN",  # flake8-import-conventions
+    "INP",  # flake8-no-pep420
+    "INT",  # flake8-gettext
+    "ISC",  # flake8-implicit-str-concat
+    "LOG",  # flake8-logging
+    "N",  # pep8-naming
+    "PERF",  # Perflint
+    "PGH",  # pygrep-hooks
+    "PIE",  # flake8-pie
+    "PL",  # Pylint
+    "PT",  # flake8-pytest-style
+    "PTH",  # flake8-use-pathlib
+    "RET",  # flake8-return
+    "RSE",  # flake8-raise
+    "RUF",  # Ruff-specific rules
+    "S",  # flake8-bandit
+    "SIM",  # flake8-simplify
+    "SLF",  # flake8-self
+    "SLOT",  # flake8-slots
+    "T10",  # flake8-debugger
+    "T20",  # flake8-print
+    "TC",  # flake8-type-checking
+    "TID",  # flake8-tidy-imports
+    "TRY",  # tryceratops
+    "UP",  # pyupgrade
+    "W",  # pycodestyle
+    "YTT",  # flake8-2020
+]
+ignore = [
+    "ANN401",  # any-type
+    "PLR0913",  # too-many-arguments
+    "RUF001",  # ambiguous-unicode-character-string
+    "RUF002",  # ambiguous-unicode-character-docstring
+    "RUF003",  # ambiguous-unicode-character-comment
+    "S311",  # suspicious-non-cryptographic-random-usage
+    "TC001",  # typing-only-first-party-import
+    "TC002",  # typing-only-third-party-import
+    "TC003",  # typing-only-standard-library-import
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101",  # assert
+    "PLR2004",  # magic-value-comparsion
+]
+"scripts/**" = [
+    "T201",  # print
+    "INP001",  # implicit-namespace-package
+]
+"playbooks/**" = [
+    "C901",  # complex-structure
+    "T201",  # print
+]
+"onetwo/analytics/ports/**" = [
+    "S608",  # hardcoded-sql-expression
+]
+
+[tool.pytest]
+pythonpath = ["."]
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore:ForwardRef._evaluate is a private API:DeprecationWarning",
+]
+markers = [
+    "with_environment",
+]
+
+[tool.coverage.report]
+precision = 2
+
+[tool.uv.sources]
+fuente = { git = "https://github.com/Tishka17/fuente" }

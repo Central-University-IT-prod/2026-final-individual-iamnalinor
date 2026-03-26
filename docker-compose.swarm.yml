@@ -1,0 +1,39 @@
+services:
+  backend:
+    deploy:
+      mode: replicated
+      replicas: 3
+      endpoint_mode: vip
+      update_config:
+        order: start-first
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+      rollback_config:
+        order: stop-first
+        parallelism: 1
+        delay: 5s
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+
+  postgres:
+    deploy:
+      mode: replicated
+      replicas: 1
+
+  clickhouse:
+    deploy:
+      mode: replicated
+      replicas: 1
+
+  redis:
+    deploy:
+      mode: replicated
+      replicas: 1
+
+  nginx:
+    deploy:
+      mode: replicated
+      replicas: 1

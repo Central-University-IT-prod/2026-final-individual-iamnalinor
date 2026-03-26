@@ -1,0 +1,55 @@
+stages:
+  - test
+
+lint:
+  stage: test
+  image: ghcr.io/astral-sh/uv:python3.14-alpine3.23
+  before_script:
+    - apk add --no-cache make git build-base
+    - uv sync
+  script:
+    - uv run make lint
+    - make sync
+    - git diff --exit-code
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'main'
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == 'main'
+
+test:
+  stage: test
+  image: python:3.14.3-alpine3.23
+  services:
+    - docker:dind
+  variables:
+    DOCKER_HOST: tcp://localhost:2375
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - apk add --no-cache make git docker-cli docker-cli-compose build-base
+    - pip install -r requirements/prod.txt -r requirements/dev.txt
+  script:
+    - docker compose up -d
+    - make test-cov
+    - docker compose down
+  coverage: '/TOTAL.*\s+([\d\.]{5})%/'
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'main'
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == 'main'
+
+playbooks:
+  stage: test
+  image: python:3.14.3-alpine3.23
+  services:
+    - docker:dind
+  variables:
+    DOCKER_HOST: tcp://localhost:2375
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - apk add --no-cache make git docker-cli docker-cli-compose build-base
+    - pip install -r requirements/prod.txt -r requirements/dev.txt
+  script:
+    - docker compose up -d
+    - make playbooks
+    - docker compose down
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'main'
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event' && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == 'main'
